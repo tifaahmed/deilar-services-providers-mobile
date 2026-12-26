@@ -1,0 +1,10 @@
+{
+  "cli": { "version": ">= 20.5.1", "appVersionSource": "remote" },
+  "build": {
+    "production": {
+      "autoIncrement": true,
+      "env": { "EXPO_PUBLIC_API_BASE_URL": "https://card.deilar.com", "EXPO_PUBLIC_SITE_URL": "https://card.deilar.com" }
+    }
+  },
+  "submit": { "production": {} }
+}

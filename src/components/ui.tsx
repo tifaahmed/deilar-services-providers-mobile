@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { router } from 'expo-router'
 import { colors, radius } from '@/lib/theme'
 import { useI18n } from '@/lib/i18n-context'
+import { KeyboardLift, KeyboardScroll, KeyboardSheet, useReveal } from '@/components/keyboard'
 import type { Lang } from '@/lib/i18n'
 
 type IconName = keyof typeof Ionicons.glyphMap
@@ -45,13 +46,15 @@ export function Screen({ title, subtitle, back, action, children, onRefresh, ref
           {action}
         </View>
       ) : null}
+      <KeyboardLift>
       {scroll ? (
-        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: footer ? 24 : insets.bottom + 24, gap: 14 }} keyboardShouldPersistTaps="handled"
+        <KeyboardScroll contentContainerStyle={{ padding: 16, paddingBottom: footer ? 24 : insets.bottom + 24, gap: 14 }} keyboardShouldPersistTaps="handled"
           refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={colors.brand} colors={[colors.brand]} /> : undefined}>
           {children}
-        </ScrollView>
+        </KeyboardScroll>
       ) : <View style={{ flex: 1 }}>{children}</View>}
       {footer ? <View style={[s.footer, { paddingBottom: insets.bottom + 10 }]}>{footer}</View> : null}
+      </KeyboardLift>
     </SafeAreaView>
   )
 }
@@ -101,8 +104,9 @@ export function Field({ label, error, hint, required, children }: { label: strin
 export function Input({ style, multiline, ltr, ...rest }: TextInputProps & { ltr?: boolean }) {
   const { align, ar } = useI18n()
   const [focus, setFocus] = useState(false)
+  const { ref, onReveal } = useReveal()
   return (
-    <TextInput {...rest} multiline={multiline} placeholderTextColor="#a8a29e" onFocus={(e) => { setFocus(true); rest.onFocus?.(e) }} onBlur={(e) => { setFocus(false); rest.onBlur?.(e) }}
+    <TextInput {...rest} ref={ref} multiline={multiline} placeholderTextColor="#a8a29e" onFocus={(e) => { setFocus(true); onReveal(); rest.onFocus?.(e) }} onBlur={(e) => { setFocus(false); rest.onBlur?.(e) }}
       style={[s.input, { textAlign: ltr ? 'left' : align, writingDirection: ltr ? 'ltr' : ar ? 'rtl' : 'ltr', borderColor: focus ? colors.brand : colors.line }, multiline && { minHeight: 110, textAlignVertical: 'top' }, style]} />
   )
 }
@@ -111,9 +115,10 @@ export function Input({ style, multiline, ltr, ...rest }: TextInputProps & { ltr
 export function PasswordInput({ show, onToggle, style, ...rest }: TextInputProps & { show: boolean; onToggle: () => void }) {
   const { tr } = useI18n()
   const [focus, setFocus] = useState(false)
+  const { ref, onReveal } = useReveal()
   return (
     <View style={[s.input, { direction: 'ltr', flexDirection: 'row', alignItems: 'center', paddingVertical: 0, paddingHorizontal: 0, borderColor: focus ? colors.brand : colors.line }]}>
-      <TextInput {...rest} secureTextEntry={!show} autoCapitalize="none" autoCorrect={false} placeholderTextColor="#a8a29e" onFocus={(e) => { setFocus(true); rest.onFocus?.(e) }} onBlur={(e) => { setFocus(false); rest.onBlur?.(e) }}
+      <TextInput {...rest} ref={ref} secureTextEntry={!show} autoCapitalize="none" autoCorrect={false} placeholderTextColor="#a8a29e" onFocus={(e) => { setFocus(true); onReveal(); rest.onFocus?.(e) }} onBlur={(e) => { setFocus(false); rest.onBlur?.(e) }}
         style={[{ flex: 1, minHeight: 47, paddingHorizontal: 14, fontSize: 16, color: colors.ink, textAlign: 'left', writingDirection: 'ltr' }, style]} />
       <Pressable onPress={onToggle} hitSlop={8} accessibilityRole="button" accessibilityLabel={show ? tr('إخفاء', 'Hide') : tr('إظهار', 'Show')} style={{ paddingHorizontal: 14, height: 47, justifyContent: 'center' }}>
         <Ionicons name={show ? 'eye-off-outline' : 'eye-outline'} size={22} color={colors.muted} />
@@ -124,10 +129,11 @@ export function PasswordInput({ show, onToggle, style, ...rest }: TextInputProps
 
 export function SearchBox({ value, onChangeText, placeholder }: { value: string; onChangeText: (v: string) => void; placeholder: string }) {
   const { row, align, ar } = useI18n()
+  const { ref, onReveal } = useReveal()
   return (
     <View style={[s.search, { flexDirection: row }]}>
       <Ionicons name="search" size={19} color={colors.muted} />
-      <TextInput value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor="#a8a29e" returnKeyType="search" autoCorrect={false}
+      <TextInput ref={ref} onFocus={onReveal} value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor="#a8a29e" returnKeyType="search" autoCorrect={false}
         style={{ flex: 1, fontSize: 16, color: colors.ink, textAlign: align, writingDirection: ar ? 'rtl' : 'ltr', paddingVertical: 11 }} />
       {value ? <Pressable onPress={() => onChangeText('')} hitSlop={10}><Ionicons name="close-circle" size={19} color={colors.muted} /></Pressable> : null}
     </View>
@@ -203,6 +209,7 @@ export function Confirm({ visible, title, message, confirmLabel, danger, onConfi
   const { tr } = useI18n()
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+      <KeyboardSheet>
       <Pressable style={s.backdrop} onPress={onClose}>
         <Pressable style={s.sheet} onPress={() => undefined}>
           <T size={18} weight="700">{title}</T>
@@ -214,6 +221,7 @@ export function Confirm({ visible, title, message, confirmLabel, danger, onConfi
           </View>
         </Pressable>
       </Pressable>
+      </KeyboardSheet>
     </Modal>
   )
 }

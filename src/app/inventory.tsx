@@ -8,6 +8,7 @@ import { colors } from '@/lib/theme'
 import { fetchProducts, setProductStock } from '@/modules/products/api'
 import type { ProductSummary } from '@/lib/types'
 import { Badge, Button, Card, Check, Empty, ErrorBox, Input, Loading, Notice, Pills, Row, Screen, SearchBox, T, Thumb } from '@/components/ui'
+import { KeyboardSheet } from '@/components/keyboard'
 
 const LOW = 5
 
@@ -70,6 +71,7 @@ export default function Inventory() {
       )}
 
       <Modal visible={!!editing} transparent animationType="slide" onRequestClose={() => setEditing(null)}>
+        <KeyboardSheet>
         <Pressable style={{ flex: 1, backgroundColor: 'rgba(32,26,20,.45)', justifyContent: 'flex-end' }} onPress={() => setEditing(null)}>
           <Pressable style={{ backgroundColor: '#fff', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, gap: 14 }} onPress={() => undefined}>
             <T size={18} weight="700" numberOfLines={2}>{editing?.name}</T>
@@ -90,6 +92,7 @@ export default function Inventory() {
             <Button variant="ghost" label={tr('افتح المنتج', 'Open product')} onPress={() => { const id = editing?.id; setEditing(null); if (id) router.push(`/products/${id}`) }} />
           </Pressable>
         </Pressable>
+        </KeyboardSheet>
       </Modal>
     </Screen>
   )

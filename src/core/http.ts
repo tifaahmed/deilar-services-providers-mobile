@@ -1,6 +1,6 @@
 import { storage } from '@/lib/storage'
 
-export const API_BASE = (process.env.EXPO_PUBLIC_API_BASE_URL || 'http://127.0.0.1:8000').replace(/\/$/, '')
+export const API_BASE = (process.env.EXPO_PUBLIC_API_BASE_URL || (__DEV__ ? 'http://127.0.0.1:8000' : 'https://card.deilar.com')).replace(/\/$/, '')
 export const SITE_BASE = (process.env.EXPO_PUBLIC_SITE_URL || '').replace(/\/$/, '')
 export const TOKEN_KEY = 'merchant_token'
 

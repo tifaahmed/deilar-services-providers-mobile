@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native'
+import { Image, Pressable, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useAuth } from '@/lib/auth'
 import { useI18n } from '@/lib/i18n-context'
 import { colors } from '@/lib/theme'
 import { Button, Field, Input, Notice, PasswordInput, T } from '@/components/ui'
+import { KeyboardLift, KeyboardScroll } from '@/components/keyboard'
 import type { ApiError } from '@/core/http'
 
 export default function Login() {
@@ -36,8 +37,8 @@ export default function Login() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.brand }}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
-        <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
+      <KeyboardLift>
+        <KeyboardScroll contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
           <View style={{ alignItems: 'center', paddingTop: 36, paddingBottom: 44, gap: 10 }}>
             <View style={{ backgroundColor: 'rgba(255,255,255,.16)', borderRadius: 24, padding: 14 }}><Image source={require('../../assets/logo.png')} style={{ width: 76, height: 76 }} resizeMode="contain" /></View>
             <Text style={{ color: '#fff', fontSize: 26, fontWeight: '800' }}>{tr('لوحة التاجر', 'Merchant')}</Text>
@@ -57,8 +58,8 @@ export default function Login() {
               <T size={14} weight="600" color={colors.brand}>{ar ? 'English' : 'العربية'}</T>
             </Pressable>
           </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
+        </KeyboardScroll>
+      </KeyboardLift>
     </SafeAreaView>
   )
 }
